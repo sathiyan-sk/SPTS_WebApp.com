@@ -7,6 +7,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 @Configuration
 @EnableWebSecurity
@@ -22,17 +23,28 @@ public class SecurityConfig {
         http
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(authz -> authz
-                .requestMatchers("/", "/index.html", "/Registration.html", "/forget.html", "/success.html").permitAll()
-                .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers("/api/registrations/**").hasRole("ADMIN")
-                .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                .requestMatchers("/css/**", "/js/**", "/images/**", "/*.png", "/*.jpg", "/*.svg").permitAll()
-                .requestMatchers("/h2-console/**").permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/index.html")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/Registration.html")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/forget.html")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/success.html")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/adminDashboard.html")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/api/auth/**")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/api/registrations/register")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/api/registrations/**")).hasRole("ADMIN")
+                .requestMatchers(new AntPathRequestMatcher("/api/dashboard/**")).hasRole("ADMIN")
+                .requestMatchers(new AntPathRequestMatcher("/api/users/**")).hasRole("ADMIN")
+                .requestMatchers(new AntPathRequestMatcher("/**/*.css")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/**/*.js")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/**/*.png")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/**/*.jpg")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/**/*.svg")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/h2-console/**")).permitAll()
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form.disable())
             .httpBasic(basic -> basic.disable())
-            .headers(headers -> headers.frameOptions().disable()); // For H2 console
+            .headers(headers -> headers.frameOptions().sameOrigin()); // Updated for H2 console
 
         return http.build();
     }

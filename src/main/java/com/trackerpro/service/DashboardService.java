@@ -16,6 +16,12 @@ public class DashboardService {
     @Autowired
     private StudentRegistrationService registrationService;
     
+    @Autowired
+    private CourseService courseService;
+    
+    @Autowired
+    private BatchService batchService;
+    
     public Map<String, Object> getDashboardStats() {
         Map<String, Object> stats = new HashMap<>();
         
@@ -30,9 +36,14 @@ public class DashboardService {
         stats.put("totalRegistrations", registrationService.getTotalRegistrations());
         stats.put("pendingRegistrations", registrationService.getPendingCount());
         
-        // Additional stats can be added here
-        stats.put("activeBatches", 0); // Will be implemented when batch service is ready
-        stats.put("activeCourses", 0); // Will be implemented when course service is ready
+        // Course statistics
+        stats.put("totalCourses", courseService.getTotalCourses());
+        stats.put("activeCourses", courseService.getCourseCountByStatus(Course.CourseStatus.ACTIVE));
+        
+        // Batch statistics
+        stats.put("totalBatches", batchService.getTotalBatches());
+        stats.put("ongoingBatches", batchService.getBatchCountByStatus(Batch.BatchStatus.ONGOING));
+        stats.put("upcomingBatches", batchService.getBatchCountByStatus(Batch.BatchStatus.UPCOMING));
         
         return stats;
     }

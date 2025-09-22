@@ -700,11 +700,207 @@
                 });
             });
             
+            // Initialize dashboard data loading
+            loadDashboardData();
+            
             // Notification Bell Demo
             document.querySelector('.header-notifications').addEventListener('click', () => {
                 alert('8 New Notifications:\n- 3 new user registrations\n- 2 upcoming batch starts\n- 1 system update pending\n- 2 assignments due for grading');
             });
+            
+            // Add logout functionality
+            const logoutBtn = document.querySelector('.logout-icon');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', handleLogout);
+            }
         });
+
+        // Dashboard API functions
+        async function loadDashboardData() {
+            await loadDashboardStats();
+            await loadPendingRegistrations();
+        }
+
+        async function loadDashboardStats() {
+            try {
+                const response = await fetch('/api/dashboard/stats');
+                const result = await response.json();
+                
+                if (result.success) {
+                    updateDashboardStats(result.data);
+                } else {
+                    console.error('Failed to load dashboard stats:', result.message);
+                }
+            } catch (error) {
+                console.error('Error loading dashboard stats:', error);
+            }
+        }
+
+        function updateDashboardStats(stats) {
+            // Update stat cards
+            const totalStudentsEl = document.querySelector('.stat-card.primary .stat-value');
+            const facultyEl = document.querySelector('.stat-card.secondary .stat-value');
+            const batchesEl = document.querySelector('.stat-card.success .stat-value');
+            const pendingEl = document.querySelector('.stat-card.warning .stat-value');
+            
+            if (totalStudentsEl) totalStudentsEl.textContent = stats.totalStudents || 0;
+            if (facultyEl) facultyEl.textContent = stats.totalFaculty || 0;
+            if (batchesEl) batchesEl.textContent = stats.activeBatches || 0;
+            if (pendingEl) pendingEl.textContent = stats.pendingRegistrations || 0;
+        }
+
+        async function loadPendingRegistrations() {
+            try {
+                const response = await fetch('/api/registrations/pending');
+                const result = await response.json();
+                
+                if (result.success) {
+                    updateRegistrationsTable(result.data);
+                } else {
+                    console.error('Failed to load pending registrations:', result.message);
+                }
+            } catch (error) {
+                console.error('Error loading pending registrations:', error);
+            }
+        }
+
+        function updateRegistrationsTable(registrations) {
+            const tbody = document.querySelector('#dashboard-page table tbody');
+            if (!tbody) return;
+
+            tbody.innerHTML = '';
+
+            registrations.forEach(registration => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${registration.firstName}</td>
+                    <td>${registration.lastName || ''}</td>
+                    <td><span class="badge badge-primary">Student</span></td>
+                    <td>${new Date(registration.createdAt).toLocaleDateString()}</td>
+                    <td class="actions">
+                        <button class="btn btn-sm btn-success" onclick="approveRegistration('${registration.registrationId}')">Approve</button>
+                        <button class="btn btn-sm btn-danger" onclick="rejectRegistration('${registration.registrationId}')">Reject</button>
+                        <button class="btn btn-sm btn-outline" onclick="viewRegistration('${registration.registrationId}')">View</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        async function approveRegistration(registrationId) {
+            if (!confirm('Are you sure you want to approve this registration?')) return;
+
+            try {
+                const response = await fetch(`/api/registrations/${registrationId}/approve`, {
+                    method: 'POST'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showNotification('Registration approved successfully!', 'success');
+                    loadPendingRegistrations(); // Reload the table
+                    loadDashboardStats(); // Update stats
+                } else {
+                    showNotification(result.message || 'Failed to approve registration', 'error');
+                }
+            } catch (error) {
+                console.error('Error approving registration:', error);
+                showNotification('Error approving registration', 'error');
+            }
+        }
+
+        async function rejectRegistration(registrationId) {
+            const reason = prompt('Please provide a reason for rejection:');
+            if (!reason) return;
+
+            try {
+                const response = await fetch(`/api/registrations/${registrationId}/reject`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ reason })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showNotification('Registration rejected successfully!', 'success');
+                    loadPendingRegistrations(); // Reload the table
+                    loadDashboardStats(); // Update stats
+                } else {
+                    showNotification(result.message || 'Failed to reject registration', 'error');
+                }
+            } catch (error) {
+                console.error('Error rejecting registration:', error);
+                showNotification('Error rejecting registration', 'error');
+            }
+        }
+
+        function viewRegistration(registrationId) {
+            // This would open a modal with registration details
+            alert(`View registration details for ID: ${registrationId}`);
+        }
+
+        async function handleLogout() {
+            if (!confirm('Are you sure you want to logout?')) return;
+
+            try {
+                const response = await fetch('/api/auth/logout', {
+                    method: 'POST'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showNotification('Logged out successfully!', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/index.html';
+                    }, 1000);
+                } else {
+                    showNotification('Logout failed', 'error');
+                }
+            } catch (error) {
+                console.error('Logout error:', error);
+                showNotification('Logout failed', 'error');
+            }
+        }
+
+        function showNotification(message, type = 'success') {
+            // Create a simple toast notification
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                top: 90px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 5px;
+                color: white;
+                font-weight: bold;
+                z-index: 10000;
+                max-width: 300px;
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            `;
+            
+            if (type === 'success') {
+                toast.style.backgroundColor = '#10b981';
+            } else if (type === 'error') {
+                toast.style.backgroundColor = '#ef4444';
+            } else {
+                toast.style.backgroundColor = '#3b82f6';
+            }
+            
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            // Remove toast after 3 seconds
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.parentNode.removeChild(toast);
+                }
+            }, 3000);
+        }
     </script>
 </body>
 </html>

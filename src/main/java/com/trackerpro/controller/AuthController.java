@@ -36,7 +36,7 @@ public class AuthController {
                 // Store user info in session
                 session.setAttribute("userId", user.getUserId());
                 session.setAttribute("userEmail", user.getEmail());
-                session.setAttribute("userRole", user.getRole());
+                session.setAttribute("userRole", user.getRole().toString());  // Convert enum to string
                 session.setAttribute("userName", user.getFullName());
                 
                 Map<String, Object> responseData = new HashMap<>();

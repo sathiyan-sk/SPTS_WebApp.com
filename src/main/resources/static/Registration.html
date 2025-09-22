@@ -245,7 +245,7 @@
   </div>
 
   <script>
-    document.getElementById('registrationForm').addEventListener('submit', function(e) {
+    document.getElementById('registrationForm').addEventListener('submit', async function(e) {
       e.preventDefault();
       
       // Clear previous errors
@@ -298,11 +298,96 @@
         isValid = false;
       }
       
-      // If all validations pass, redirect to success page
+      // If all validations pass, submit to backend
       if (isValid) {
-        window.location.href = 'success.html';
+        await handleRegistration();
       }
     });
+
+    async function handleRegistration() {
+      const submitBtn = document.getElementById('submitBtn');
+      const originalText = submitBtn.textContent;
+      
+      try {
+        // Disable submit button and show loading
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Registering...';
+        
+        // Prepare registration data - only for student registrations for now
+        const registrationData = {
+          firstName: document.getElementById('firstName').value.trim(),
+          lastName: document.getElementById('lastName').value.trim() || null,
+          email: document.getElementById('email').value.trim(),
+          password: document.getElementById('password').value,
+          gender: 'Male', // Default value since this form doesn't have gender
+          dateOfBirth: null, // Will be null for this simplified form
+          location: null, // Will be null for this simplified form
+          mobileNo: document.getElementById('mobileNo').value,
+          age: 22 // Default age since this form doesn't collect age
+        };
+
+        const response = await fetch('/api/registrations/register', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(registrationData)
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          showNotification('Registration successful! Redirecting...', 'success');
+          setTimeout(() => {
+            window.location.href = 'success.html';
+          }, 1500);
+        } else {
+          showNotification(result.message || 'Registration failed', 'error');
+        }
+      } catch (error) {
+        console.error('Registration error:', error);
+        showNotification('Registration failed. Please try again.', 'error');
+      } finally {
+        // Re-enable submit button
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
+      }
+    }
+
+    function showNotification(message, type = 'success') {
+      // Create a simple toast notification
+      const toast = document.createElement('div');
+      toast.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 15px 20px;
+        border-radius: 5px;
+        color: white;
+        font-weight: bold;
+        z-index: 10000;
+        max-width: 300px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      `;
+      
+      if (type === 'success') {
+        toast.style.backgroundColor = '#10b981';
+      } else if (type === 'error') {
+        toast.style.backgroundColor = '#ef4444';
+      } else {
+        toast.style.backgroundColor = '#3b82f6';
+      }
+      
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      
+      // Remove toast after 3 seconds
+      setTimeout(() => {
+        if (toast.parentNode) {
+          toast.parentNode.removeChild(toast);
+        }
+      }, 3000);
+    }
     
     function showError(field, message) {
       const formGroup = field.closest('.form-group');

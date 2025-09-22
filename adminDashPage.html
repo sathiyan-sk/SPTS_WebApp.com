@@ -1,0 +1,2892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrackerPro - Admin Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Keep your existing CSS styles unchanged -->
+    <style>
+        /* ==========================================================================
+           CSS VARIABLES FOR EASY THEMING
+           ========================================================================== */
+        :root {
+            --primary-color: #4a6fff;
+            --primary-light: #e5eaff;
+            --primary-dark: #3a5ccc;
+            --secondary-color: #ff7e42;
+            --text-color: #333333;
+            --text-light: #666666;
+            --light-color: #f8f9fc;
+            --gray-color: #dfe2e9;
+            --success-color: #2ecc71;
+            --warning-color: #f1c40f;
+            --danger-color: #e74c3c;
+            --white: #ffffff;
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.1);
+            --border-radius-sm: 4px;
+            --border-radius-md: 8px;
+            --transition: all 0.3s ease;
+            --header-height: 70px;
+            --sidebar-width: 250px;
+
+            /* Modern Sidebar Variables */
+            --bg-card: #ffffff;
+            --border: #e2e8f0;
+            --text-muted: #64748b;
+            --text-secondary: #475569;
+            --text-primary: #1e293b;
+            --bg-hover: #f1f5f9;
+        }
+
+        /* ==========================================================================
+           GENERAL BASE STYLES
+           ========================================================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f9fafb;
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ==========================================================================
+           HEADER BAR
+           ========================================================================== */
+        .header-bar {
+            background-color: var(--white);
+            height: var(--header-height);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            padding: 0 2rem;
+            justify-content: space-between;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo {
+            height: 38px;
+            margin-right: 12px;
+        }
+
+        .logo-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: black;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header-search {
+            position: relative;
+            width: 300px;
+        }
+
+        .header-search input {
+            width: 100%;
+            padding: 0.5rem 1rem 0.5rem 2.5rem;
+            border-radius: 50px;
+            border: 1px solid var(--gray-color);
+            font-size: 0.9rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .header-search input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        .header-search::before {
+            content: '🔍︎';
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1rem;
+            color: var(--text-light);
+        }
+
+        .header-notifications {
+            position: relative;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--light-color);
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .header-notifications:hover {
+            background-color: var(--primary-light);
+        }
+
+        .header-notifications::after {
+            content: '8';
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background-color: var(--secondary-color);
+            color: white;
+            font-size: 0.7rem;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background-color: var(--primary-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: var(--primary-dark);
+            font-size: 1.2rem;
+        }
+
+        .user-details .user-name {
+            font-weight: 500;
+            font-size: 0.9rem;
+            line-height: 1.2;
+        }
+
+        .user-details .user-role {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        .logout-icon {
+            cursor: pointer;
+            font-size: 1.3rem;
+            padding: 8px;
+            border-radius: 50%;
+            transition: var(--transition);
+            margin-left: 10px;
+        }
+
+        .logout-icon:hover {
+            background-color: var(--light-color);
+            transform: scale(1.1);
+        }
+
+        /* ==========================================================================
+           MODERN PROFESSIONAL SIDEBAR
+           ========================================================================== */
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+            padding-top: var(--header-height);
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            height: calc(100vh - var(--header-height));
+            position: fixed;
+            top: var(--header-height);
+            left: 0;
+            overflow-y: auto;
+            padding: 1.5rem 0;
+            z-index: 90;
+        }
+
+        .nav-section {
+            margin-bottom: 2rem;
+        }
+
+        .nav-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 0.625rem 1.5rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: var(--transition);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: var(--primary-light);
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--primary-color);
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            margin-right: 0.75rem;
+            opacity: 0.8;
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            font-size: 0.75rem;
+            padding: 0.125rem 0.5rem;
+            background: var(--danger-color);
+            color: white;
+            border-radius: 10px;
+            font-weight: 600;
+            min-width: 1.25rem;
+            text-align: center;
+        }
+
+        /* ==========================================================================
+           MAIN CONTENT PAGES
+           ========================================================================== */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 2rem;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active-page {
+            display: block;
+        }
+
+        .page-title {
+            margin-bottom: 2rem;
+            font-size: 1.6rem;
+            font-weight: 600;
+        }
+
+        /* ==========================================================================
+           DASHBOARD STATS
+           ========================================================================== */
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background-color: var(--white);
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-sm);
+            padding: 1.5rem;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-3px);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        .stat-card.primary::before {
+            background-color: var(--primary-color);
+        }
+
+        .stat-card.secondary::before {
+            background-color: var(--secondary-color);
+        }
+
+        .stat-card.success::before {
+            background-color: var(--success-color);
+        }
+
+        .stat-card.warning::before {
+            background-color: var(--warning-color);
+        }
+
+        .stat-card .stat-icon {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            font-size: 2rem;
+            opacity: 0.1;
+        }
+
+        .stat-card .stat-title {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .stat-card .stat-value {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .stat-card .stat-description {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-top: auto;
+        }
+
+        /* ==========================================================================
+           SHARED COMPONENTS
+           ========================================================================== */
+        .content-area {
+            background-color: var(--white);
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-sm);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .content-area h2 {
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-bottom: 1px solid var(--gray-color);
+            padding-bottom: 0.75rem;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-color);
+            vertical-align: middle;
+        }
+
+        .data-table th {
+            font-weight: 500;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .data-table tbody tr:hover {
+            background-color: var(--light-color);
+        }
+
+        .badge {
+            padding: 0.35rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .badge-success {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: var(--success-color);
+        }
+
+        .badge-warning {
+            background-color: rgba(241, 196, 15, 0.1);
+            color: var(--warning-color);
+        }
+
+        .badge-danger {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: var(--danger-color);
+        }
+
+        .badge-primary {
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+        }
+
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius-sm);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        .btn-sm {
+            padding: 0.35rem 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .btn-outline {
+            background-color: var(--white);
+            border: 1px solid var(--gray-color);
+            color: var(--text-color);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--light-color);
+        }
+
+        .table-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            align-items: center;
+        }
+
+        .form-control {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--gray-color);
+            border-radius: var(--border-radius-sm);
+            font-size: 0.875rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        /* ==========================================================================
+           MODAL SYSTEM
+           ========================================================================== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--white);
+            border-radius: var(--border-radius-md);
+            width: 100%;
+            padding: 2rem;
+            box-shadow: var(--shadow-md);
+            position: relative;
+            max-height: calc(100vh - 100px);
+            overflow-y: auto;
+        }
+
+        .modal-content.small {
+            max-width: 500px;
+        }
+
+        .modal-content.medium {
+            max-width: 700px;
+        }
+
+        .modal-content.large {
+            max-width: 900px;
+        }
+
+        .modal-content.extra-large {
+            max-width: 1200px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--gray-color);
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+
+        .modal-body {
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--gray-color);
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        .form-control {
+            width: 100%;
+        }
+
+        select.form-control {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1rem;
+        }
+
+        textarea.form-control {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* Tab Navigation */
+        .tab-navigation {
+            display: flex;
+            list-style: none;
+            padding: 0;
+            margin: 0 0 1rem 0;
+            border-bottom: 1px solid var(--gray-color);
+        }
+
+        .tab-navigation li {
+            padding: 0.75rem 1.25rem;
+            cursor: pointer;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .tab-navigation li.active {
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        .tab-navigation li.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: var(--primary-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Settings Tabs */
+        .settings-tabs {
+            display: flex;
+            border-bottom: 2px solid var(--gray-color);
+            margin-bottom: 2rem;
+        }
+
+        .settings-tabs button {
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            color: var(--text-light);
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .settings-tabs button:hover {
+            color: var(--primary-color);
+        }
+
+        .settings-tabs button.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        /* Form Grid */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Course Grid System */
+        .course-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .course-card {
+            background: var(--white);
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-sm);
+            padding: 1.5rem;
+            transition: var(--transition);
+            border-left: 4px solid var(--primary-color);
+            cursor: pointer;
+        }
+
+        .course-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-3px);
+        }
+
+        .course-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .course-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 0.25rem;
+        }
+
+        .course-code {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            background: var(--light-color);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .course-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .course-description {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            line-height: 1.4;
+            margin-bottom: 1rem;
+        }
+
+        .course-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid var(--gray-color);
+        }
+
+        .batch-count {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .course-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Batch System */
+        .batch-list {
+            margin-top: 1.5rem;
+        }
+
+        .batch-item {
+            background: var(--light-color);
+            border-radius: var(--border-radius-sm);
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            border-left: 3px solid var(--success-color);
+        }
+
+        .batch-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .batch-name {
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .batch-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        /* Selection Container */
+        .selection-container {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .available-list,
+        .selected-list {
+            flex: 1;
+            border: 1px solid var(--gray-color);
+            border-radius: var(--border-radius-md);
+            padding: 1rem;
+        }
+
+        .list-header {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--gray-color);
+        }
+
+        .student-item,
+        .faculty-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--light-color);
+            transition: var(--transition);
+        }
+
+        .student-item:hover,
+        .faculty-item:hover {
+            background-color: var(--light-color);
+        }
+
+        .student-info,
+        .faculty-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .student-name,
+        .faculty-name {
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        .student-email,
+        .faculty-email {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        .transfer-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .transfer-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: var(--primary-color);
+            color: white;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .transfer-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Student Management Styles */
+        .student-search-filters {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .student-search-filters .form-control {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .student-search-filters select.form-control {
+            flex: none;
+            width: auto;
+        }
+
+        .student-stats-card {
+            background: var(--white);
+            padding: 20px;
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 15px;
+            background: var(--light-color);
+            border-radius: var(--border-radius-sm);
+        }
+
+        .stat-box .number {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .stat-box .label {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        /* Complaint Analytics */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .analytics-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+            border-left: 4px solid;
+        }
+
+        .analytics-card.total {
+            border-left-color: var(--primary-color);
+        }
+
+        .analytics-card.open {
+            border-left-color: var(--warning-color);
+        }
+
+        .analytics-card.resolved {
+            border-left-color: var(--success-color);
+        }
+
+        .analytics-card.high {
+            border-left-color: var(--danger-color);
+        }
+
+        .analytics-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .analytics-label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        /* Checkbox Styling */
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary-color);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--text-light);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .dashboard-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER BAR -->
+    <header class="header-bar">
+        <div class="logo-container">
+            <img src="LOGO.png" alt="TrackerPro Logo" class="logo">
+            <h1 class="logo-text">TrackerPro</h1>
+        </div>
+        <div class="header-actions">
+            <div class="header-search">
+                <input type="text" placeholder="Search..." id="headerSearch">
+            </div>
+            <div class="header-notifications" title="Notifications" id="notificationsBtn">⩍</div>
+            <div class="user-profile" title="Admin Profile">
+                <div class="user-avatar">A</div>
+                <div class="user-details">
+                    <div class="user-name">Admin User</div>
+                    <div class="user-role">Administrator</div>
+                </div>
+                <div class="logout-icon" title="Logout" id="logoutBtn">➜]</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <!-- MODERN PROFESSIONAL SIDEBAR -->
+        <aside class="sidebar">
+            <!-- Main Section -->
+            <div class="nav-section">
+                <a href="#" class="nav-item active" data-page="dashboard">
+                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                    </svg>
+                    Home
+                </a>
+                <a href="#" class="nav-item" data-page="users">
+                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                    Manage Users
+                    <span class="nav-badge" id="usersBadge">8</span>
+                </a>
+            </div>
+
+            <!-- Education Section -->
+            <div class="nav-section">
+                <div class="nav-title">Education</div>
+                <a href="#" class="nav-item" data-page="courses">
+                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                    Manage Courses
+                </a>
+            </div>
+
+            <!-- System Section -->
+            <div class="nav-section">
+                <div class="nav-title">System</div>
+                <a href="#" class="nav-item" data-page="settings">
+                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    System Settings
+                </a>
+                <a href="#" class="nav-item" data-page="complaints">
+                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    Complaints
+                    <span class="nav-badge" id="complaintsBadge">5</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <!-- DASHBOARD PAGE -->
+            <section id="dashboard-page" class="page active-page">
+                <h1 class="page-title">Welcome to Workspace</h1>
+
+                <div class="dashboard-stats" id="dashboardStats">
+                    <div class="stat-card primary">
+                        <div class="stat-icon">🎓</div>
+                        <div class="stat-title">Total Registrations</div>
+                        <div class="stat-value" id="totalRegistrations">50</div>
+                        <div class="stat-description"></div>
+                    </div>
+                    <div class="stat-card secondary">
+                        <div class="stat-icon">⏳</div>
+                        <div class="stat-title">Total Users</div>
+                        <div class="stat-value" id="totalUsers">3</div>
+                        <div class="stat-description"></div>
+                    </div>
+                    <div class="stat-card success">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-title">Total Student Users</div>
+                        <div class="stat-value" id="totalStudents">15</div>
+                        <div class="stat-description"></div>
+                    </div>
+                    <div class="stat-card warning">
+                        <div class="stat-icon">👨‍🏫</div>
+                        <div class="stat-title">New Users</div>
+                        <div class="stat-value" id="newUsers">5</div>
+                        <div class="stat-description"></div>
+                    </div>
+                </div>
+
+                <div class="content-area">
+                    <h2>All Registrations</h2>
+                    <table class="data-table" id="registrationsTable">
+                        <thead>
+                            <tr>
+                                <th>First Name</th>
+                                <th>Last Name</th>
+                                <th>Email</th>
+                                <th>Gender</th>
+                                <th>DOB</th>
+                                <th>City</th>
+                                <th>Mobile No</th>
+                                <th>Role</th>
+                                <th>Registered On</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="registrationsTableBody">
+                            <tr>
+                                <td>John</td>
+                                <td>Smith</td>
+                                <td>john.s@example.com</td>
+                                <td>Male</td>
+                                <td>17/10/2003</td>
+                                <td>Pune</td>
+                                <td>8940967403</td>
+                                <td><span class="badge badge-primary">Student</span></td>
+                                <td>2023-10-26</td>
+                                <td class="actions">
+                                    <button class="btn btn-sm btn-outline" data-action="view" data-id="john-smith">View Details</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- USER MANAGEMENT PAGE -->
+            <section id="users-page" class="page">
+                <h1 class="page-title">User Management</h1>
+                
+                <div class="content-area">
+                    <div class="table-actions">
+                        <button class="btn btn-primary" id="addUserBtn">Add User (HR/Faculty Only)</button>
+                    </div>
+                    
+                    <ul class="tab-navigation" id="userTabs">
+                        <li class="active" data-tab="all-users">All Users</li>
+                        <li data-tab="faculty">Faculty</li>
+                        <li data-tab="hr">HR Staff</li>
+                    </ul>
+
+                    <!-- All Users Tab -->
+                    <div id="all-users-tab" class="tab-content active">
+                        <table class="data-table" id="allUsersTable">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="allUsersTableBody">
+                                <tr>
+                                    <td>Sarah Johnson</td>
+                                    <td>sarah.j@example.com</td>
+                                    <td><span class="badge badge-warning">Faculty</span></td>
+                                    <td><span class="badge badge-success">Active</span></td>
+                                    <td class="actions">
+                                        <button class="btn btn-sm btn-primary" data-action="modify" data-id="sarah-johnson" data-type="faculty">Modify</button>
+                                        <button class="btn btn-sm btn-danger" data-action="disable" data-id="sarah-johnson">Disable</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Mike Wilson</td>
+                                    <td>mike.w@example.com</td>
+                                    <td><span class="badge badge-danger">HR</span></td>
+                                    <td><span class="badge badge-success">Active</span></td>
+                                    <td class="actions">
+                                        <button class="btn btn-sm btn-primary" data-action="modify" data-id="mike-wilson" data-type="hr">Modify</button>
+                                        <button class="btn btn-sm btn-danger" data-action="disable" data-id="mike-wilson">Disable</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Faculty Tab -->
+                    <div id="faculty-tab" class="tab-content">
+                        <table class="data-table" id="facultyTable">
+                            <thead>
+                                <tr>
+                                    <th>Employee ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Department</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="facultyTableBody">
+                                <tr>
+                                    <td>FAC001</td>
+                                    <td>Sarah Johnson</td>
+                                    <td>sarah.j@example.com</td>
+                                    <td>Computer Science</td>
+                                    <td><span class="badge badge-success">Active</span></td>
+                                    <td class="actions">
+                                        <button class="btn btn-sm btn-primary" data-action="modify" data-id="FAC001" data-type="faculty">Modify</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- HR Tab -->
+                    <div id="hr-tab" class="tab-content">
+                        <table class="data-table" id="hrTable">
+                            <thead>
+                                <tr>
+                                    <th>Employee ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Department</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="hrTableBody">
+                                <tr>
+                                    <td>HR001</td>
+                                    <td>Mike Wilson</td>
+                                    <td>mike.w@example.com</td>
+                                    <td>Human Resources</td>
+                                    <td><span class="badge badge-success">Active</span></td>
+                                    <td class="actions">
+                                        <button class="btn btn-sm btn-primary" data-action="modify" data-id="HR001" data-type="hr">Modify</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- COURSE MANAGEMENT PAGE -->
+            <section id="courses-page" class="page">
+                <h1 class="page-title">Course Management</h1>
+
+                <!-- Course Creation Section -->
+                <div class="content-area">
+                    <h2>Create New Course</h2>
+                    <form id="courseForm" class="form-grid">
+                        <div class="form-group">
+                            <label>Course Code</label>
+                            <input type="text" class="form-control" placeholder="e.g., FSD-001" id="courseCode" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Course Title</label>
+                            <input type="text" class="form-control" placeholder="e.g., ZSGS" id="courseTitle" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Duration (Months)</label>
+                            <input type="number" class="form-control" min="1" max="24" id="courseDuration" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select class="form-control" id="courseCategory" required>
+                                <option value="">Select Category</option>
+                                <option value="web-development">Web Development</option>
+                                <option value="mobile-development">Mobile Development</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Prerequisites Skills</label>
+                            <input type="text" class="form-control" placeholder="Optional" id="coursePrereq">
+                        </div>
+                    </form>
+                    <div class="form-group">
+                        <label>Course Description</label>
+                        <textarea class="form-control" rows="3" placeholder="Brief description of the course..." id="courseDesc" required></textarea>
+                    </div>
+                    <button class="btn btn-primary" id="createCourseBtn">Create Course</button>
+                </div>
+
+                <!-- Course Grid Display -->
+                <div class="content-area">
+                    <h2>All Courses</h2>
+                    <div class="course-grid" id="courseGrid">
+                        <!-- Sample Course Cards -->
+                        <div class="course-card" data-course-id="ZS-001">
+                            <div class="course-header">
+                                <div>
+                                    <div class="course-title">ZSGS</div>
+                                    <div class="course-code">ZS-001</div>
+                                </div>
+                                <span class="badge badge-success">Active</span>
+                            </div>
+                            <div class="course-meta">
+                                <span>Web Development</span>
+                                <span>6 months</span>
+                            </div>
+                            <div class="course-description">
+                                Complete full-stack web development course covering frontend and backend technologies.
+                            </div>
+                            <div class="course-stats">
+                                <div class="batch-count">3 Active Batches</div>
+                                <div class="course-actions">
+                                    <button class="btn btn-sm btn-outline" data-action="edit" data-course-id="ZS-001">Edit</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SYSTEM SETTINGS PAGE -->
+            <section id="settings-page" class="page">
+                <h1 class="page-title">System Settings</h1>
+                
+                <div class="content-area">
+                    <div class="settings-tabs" id="settingsTabs">
+                        <button class="active" data-tab="general">General Settings</button>
+                        <button data-tab="registration">Registration</button>
+                        <button data-tab="notifications">Notifications</button>
+                    </div>
+
+                    <div id="general" class="tab-content active">
+                        <h3 style="margin-bottom: 1.5rem; color: var(--text-color)">General System Configuration</h3>
+                        <form id="generalSettingsForm" class="form-grid">
+                            <div class="form-group">
+                                <label>System Name</label>
+                                <input type="text" class="form-control" placeholder="Enter system name" id="systemName">
+                            </div>
+                            <div class="form-group">
+                                <label>Support Email</label>
+                                <input type="email" class="form-control" placeholder="Support@example.com" id="supportEmail">
+                            </div>
+                            <div class="form-group">
+                                <label>Organization Name</label>
+                                <input type="text" class="form-control" placeholder="Enter organization" id="organizationName">
+                            </div>
+                            <div class="form-group">
+                                <label>Max Admin Login</label>
+                                <input type="number" class="form-control" placeholder="1" id="maxAdminLogin">
+                            </div>
+                        </form>
+                        <button class="btn btn-primary" id="saveGeneralBtn">Save Settings</button>
+                    </div>
+
+                    <div id="registration" class="tab-content">
+                        <h3 style="margin-bottom: 1.5rem; color: var(--text-color)">Registration & Admission Settings</h3>
+                        <form id="registrationSettingsForm" class="form-grid">
+                            <div class="form-group">
+                                <label>Registration Control</label>
+                                <select class="form-control" id="registrationControl">
+                                    <option value="">Select Status</option>
+                                    <option value="open">Open for Applications</option>
+                                    <option value="closed">Closed - No New Applications</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Student Age Requirement</label>
+                                <input type="text" class="form-control" placeholder="e.g., 20-25 years" id="ageRequirement">
+                            </div>
+                        </form>
+                        <div style="margin-top: 2rem;">
+                            <button class="btn btn-primary" id="saveRegistrationBtn">Update Settings</button>
+                        </div>
+                    </div>
+
+                    <div id="notifications" class="tab-content">
+                        <h3 style="margin-bottom: 1.5rem; color: var(--text-color)">Notification Preferences</h3>
+                        <div style="margin-bottom: 2rem;">
+                            <h4 style="margin-bottom: 1rem; color: var(--text-color);">Email Notifications</h4>
+                            <form id="notificationSettingsForm">
+                                <div class="checkbox-group">
+                                    <input type="checkbox" id="emailNewApps">
+                                    <label for="emailNewApps">New Student Applications</label>
+                                </div>
+                                <div class="checkbox-group">
+                                    <input type="checkbox" id="emailBatchUpdates">
+                                    <label for="emailBatchUpdates">Batch Status Updates</label>
+                                </div>
+                                <div class="checkbox-group">
+                                    <input type="checkbox" id="emailSystemAlerts">
+                                    <label for="emailSystemAlerts">System Security Alerts</label>
+                                </div>
+                                <div class="checkbox-group">
+                                    <input type="checkbox" id="emailComplaints">
+                                    <label for="emailComplaints">New Complaint Submissions</label>
+                                </div>
+                            </form>
+                        </div>
+                        <button class="btn btn-primary" id="saveNotificationBtn">Save Preferences</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- COMPLAINTS PAGE -->
+            <section id="complaints-page" class="page">
+                <h1 class="page-title">Complaints Management</h1>
+                
+                <div class="analytics-grid" id="complaintsAnalytics">
+                    <div class="analytics-card total">
+                        <div class="analytics-number" id="totalComplaints">15</div>
+                        <div class="analytics-label">Total Complaints</div>
+                    </div>
+                    <div class="analytics-card open">
+                        <div class="analytics-number" id="openComplaints">5</div>
+                        <div class="analytics-label">Open</div>
+                    </div>
+                    <div class="analytics-card resolved">
+                        <div class="analytics-number" id="resolvedComplaints">8</div>
+                        <div class="analytics-label">Resolved</div>
+                    </div>
+                    <div class="analytics-card high">
+                        <div class="analytics-number" id="highPriorityComplaints">2</div>
+                        <div class="analytics-label">High Priority</div>
+                    </div>
+                </div>
+
+                <div class="content-area">
+                    <div class="table-actions">
+                        <h2>All Complaints</h2>
+                        <div class="actions">
+                            <button class="btn btn-outline" id="exportComplaintsBtn">Export Report</button>
+                            <button class="btn btn-primary" id="markAllReadBtn">Mark All Read</button>
+                        </div>
+                    </div>
+                    <table class="data-table" id="complaintsTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Category</th>
+                                <th>Priority</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="complaintsTableBody">
+                            <tr>
+                                <td>#C001</td>
+                                <td>Course Quality</td>
+                                <td><span class="badge badge-danger">High</span></td>
+                                <td>2024-01-15</td>
+                                <td><span class="badge badge-warning">Open</span></td>
+                                <td class="actions">
+                                    <button class="btn btn-sm btn-outline" data-action="view" data-id="C001">View Details</button>
+                                    <button class="btn btn-sm btn-success" data-action="resolve" data-id="C001">Resolve</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>#C002</td>
+                                <td>Faculty Behavior</td>
+                                <td><span class="badge badge-warning">Medium</span></td>
+                                <td>2024-01-14</td>
+                                <td><span class="badge badge-success">Resolved</span></td>
+                                <td class="actions">
+                                    <button class="btn btn-sm btn-outline" data-action="view" data-id="C002">View Details</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Course Details Modal -->
+    <div class="modal" id="courseDetailsModal">
+        <div class="modal-content extra-large">
+            <div class="modal-header">
+                <h3 id="courseDetailsTitle">Course Details</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="courseDetailsContent">
+                    <!-- Content will be loaded dynamically -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline close-modal-btn">Close</button>
+                <button class="btn btn-primary" id="createBatchBtn">New Batch</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Batch Modal -->
+    <div class="modal" id="createBatchModal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h3>Create New Batch</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="batchForm" class="form-grid">
+                    <div class="form-group">
+                        <label>Batch Code</label>
+                        <input type="text" class="form-control" placeholder="e.g., FSB-2025-01" id="batchCode" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Start Date</label>
+                        <input type="date" class="form-control" id="batchStartDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>End Date</label>
+                        <input type="date" class="form-control" id="batchEndDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Max Capacity</label>
+                        <input type="number" class="form-control" min="1" max="50" id="batchCapacity" required>
+                    </div>
+                </form>
+
+                <!-- Student Selection Section -->
+                <h4>Add Students to Batch</h4>
+                <div class="selection-container">
+                    <div class="available-list">
+                        <div class="list-header">Available Students (Onboarded)</div>
+                        <div id="availableStudents">
+                            <div class="student-item" data-student-id="STU001">
+                                <div class="student-info">
+                                    <div class="student-name">Emma Wilson</div>
+                                    <div class="student-email">emma.wilson@email.com</div>
+                                </div>
+                                <button class="btn btn-sm btn-primary" data-action="add-student">Add</button>
+                            </div>
+                            <div class="student-item" data-student-id="STU002">
+                                <div class="student-info">
+                                    <div class="student-name">James Chen</div>
+                                    <div class="student-email">james.chen@email.com</div>
+                                </div>
+                                <button class="btn btn-sm btn-primary" data-action="add-student">Add</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="selected-list">
+                        <div class="list-header">Selected Students</div>
+                        <div id="selectedStudents">
+                            <!-- Selected students will appear here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Faculty/HR Assignment Section -->
+                <h4>Assign Faculty & HR</h4>
+                <div class="selection-container">
+                    <div class="available-list">
+                        <div class="list-header">Available Faculty</div>
+                        <div id="availableFaculty">
+                            <div class="faculty-item" data-faculty-id="FAC001">
+                                <div class="faculty-info">
+                                    <div class="faculty-name">Sarah Johnson</div>
+                                    <div class="faculty-email">sarah.j@example.com</div>
+                                </div>
+                                <button class="btn btn-sm btn-primary" data-action="add-faculty">Assign</button>
+                            </div>
+                            <div class="faculty-item" data-faculty-id="FAC002">
+                                <div class="faculty-info">
+                                    <div class="faculty-name">Dr. Michael Brown</div>
+                                    <div class="faculty-email">m.brown@example.com</div>
+                                </div>
+                                <button class="btn btn-sm btn-primary" data-action="add-faculty">Assign</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="selected-list">
+                        <div class="list-header">Assigned Team</div>
+                        <div id="selectedTeam">
+                            <!-- Assigned faculty/HR will appear here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline close-modal-btn">Cancel</button>
+                <button class="btn btn-primary" id="saveBatchBtn">Create Batch</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * TRACKERPRO ADMIN DASHBOARD - MAINTAINABLE AND BACKEND-READY JAVASCRIPT
+         * 
+         * This JavaScript is structured for easy backend connectivity and maintainability.
+         * Each module is separated for different functionalities.
+         */
+
+        // ============================================================================
+        // CONFIGURATION AND CONSTANTS
+        // ============================================================================
+        const CONFIG = {
+            API_BASE_URL: '/api/v1',
+            ENDPOINTS: {
+                // Dashboard endpoints
+                DASHBOARD_STATS: '/dashboard/stats',
+                REGISTRATIONS: '/registrations',
+                
+                // User management endpoints
+                USERS: '/users',
+                FACULTY: '/users/faculty',
+                HR: '/users/hr',
+                
+                // Course management endpoints
+                COURSES: '/courses',
+                BATCHES: '/batches',
+                STUDENTS: '/students',
+                
+                // Settings endpoints
+                SETTINGS_GENERAL: '/settings/general',
+                SETTINGS_REGISTRATION: '/settings/registration',
+                SETTINGS_NOTIFICATIONS: '/settings/notifications',
+                
+                // Complaints endpoints
+                COMPLAINTS: '/complaints',
+                COMPLAINTS_STATS: '/complaints/stats'
+            },
+            NOTIFICATION_DURATION: 4000,
+            MODAL_ANIMATION_DURATION: 300
+        };
+
+        // ============================================================================
+        // UTILITY FUNCTIONS
+        // ============================================================================
+        class Utils {
+            // Show notification to user
+            static showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                const colors = {
+                    success: 'var(--success-color)',
+                    error: 'var(--danger-color)',
+                    warning: 'var(--warning-color)',
+                    info: 'var(--primary-color)'
+                };
+
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 90px;
+                    right: 20px;
+                    padding: 1rem 1.5rem;
+                    background: ${colors[type] || colors.info};
+                    color: white;
+                    border-radius: var(--border-radius-md);
+                    box-shadow: var(--shadow-md);
+                    z-index: 1001;
+                    max-width: 350px;
+                    font-weight: 500;
+                    transform: translateX(100%);
+                    transition: transform 0.3s ease;
+                `;
+                
+                notification.textContent = message;
+                document.body.appendChild(notification);
+                
+                // Animate in
+                setTimeout(() => {
+                    notification.style.transform = 'translateX(0)';
+                }, 10);
+                
+                // Remove after duration
+                setTimeout(() => {
+                    notification.style.transform = 'translateX(100%)';
+                    setTimeout(() => {
+                        if (document.body.contains(notification)) {
+                            document.body.removeChild(notification);
+                        }
+                    }, CONFIG.MODAL_ANIMATION_DURATION);
+                }, CONFIG.NOTIFICATION_DURATION);
+            }
+
+            // Validate form data
+            static validateForm(formData, rules) {
+                const errors = [];
+                
+                for (const [field, rule] of Object.entries(rules)) {
+                    const value = formData[field];
+                    
+                    if (rule.required && (!value || value.trim() === '')) {
+                        errors.push(`${rule.label} is required`);
+                    }
+                    
+                    if (rule.type === 'email' && value && !Utils.isValidEmail(value)) {
+                        errors.push(`${rule.label} must be a valid email`);
+                    }
+                    
+                    if (rule.minLength && value && value.length < rule.minLength) {
+                        errors.push(`${rule.label} must be at least ${rule.minLength} characters`);
+                    }
+                }
+                
+                return errors;
+            }
+
+            // Email validation
+            static isValidEmail(email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return emailRegex.test(email);
+            }
+
+            // Format date for display
+            static formatDate(dateString) {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('en-GB');
+            }
+
+            // Get form data as object
+            static getFormData(formElement) {
+                const formData = new FormData(formElement);
+                const data = {};
+                for (let [key, value] of formData.entries()) {
+                    data[key] = value;
+                }
+                return data;
+            }
+
+            // Sanitize HTML to prevent XSS
+            static sanitizeHTML(str) {
+                const temp = document.createElement('div');
+                temp.textContent = str;
+                return temp.innerHTML;
+            }
+
+            // Debounce function for search
+            static debounce(func, wait) {
+                let timeout;
+                return function executedFunction(...args) {
+                    const later = () => {
+                        clearTimeout(timeout);
+                        func(...args);
+                    };
+                    clearTimeout(timeout);
+                    timeout = setTimeout(later, wait);
+                };
+            }
+        }
+
+        // ============================================================================
+        // API SERVICE CLASS
+        // ============================================================================
+        class APIService {
+            static async request(endpoint, options = {}) {
+                const url = CONFIG.API_BASE_URL + endpoint;
+                const defaultOptions = {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                };
+
+                try {
+                    const response = await fetch(url, { ...defaultOptions, ...options });
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    return await response.json();
+                } catch (error) {
+                    console.error('API request failed:', error);
+                    Utils.showNotification('Server error occurred. Please try again.', 'error');
+                    throw error;
+                }
+            }
+
+            static async get(endpoint) {
+                return await this.request(endpoint, { method: 'GET' });
+            }
+
+            static async post(endpoint, data) {
+                return await this.request(endpoint, {
+                    method: 'POST',
+                    body: JSON.stringify(data)
+                });
+            }
+
+            static async put(endpoint, data) {
+                return await this.request(endpoint, {
+                    method: 'PUT',
+                    body: JSON.stringify(data)
+                });
+            }
+
+            static async delete(endpoint) {
+                return await this.request(endpoint, { method: 'DELETE' });
+            }
+        }
+
+        // ============================================================================
+        // NAVIGATION MANAGER
+        // ============================================================================
+        class NavigationManager {
+            constructor() {
+                this.currentPage = 'dashboard';
+                this.init();
+            }
+
+            init() {
+                this.setupSidebarNavigation();
+                this.setupTabNavigation();
+            }
+
+            setupSidebarNavigation() {
+                const navItems = document.querySelectorAll('.nav-item[data-page]');
+                
+                navItems.forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const pageName = item.getAttribute('data-page');
+                        this.navigateToPage(pageName);
+                    });
+                });
+            }
+
+            navigateToPage(pageName) {
+                // Update navigation active state
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                document.querySelector(`[data-page="${pageName}"]`).classList.add('active');
+
+                // Show/hide pages
+                document.querySelectorAll('.page').forEach(page => {
+                    page.classList.remove('active-page');
+                });
+                document.getElementById(`${pageName}-page`).classList.add('active-page');
+
+                this.currentPage = pageName;
+
+                // Load page data if needed
+                this.loadPageData(pageName);
+            }
+
+            setupTabNavigation() {
+                // User management tabs
+                const userTabs = document.querySelectorAll('#userTabs li');
+                userTabs.forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        const tabName = tab.getAttribute('data-tab');
+                        this.switchUserTab(tabName);
+                    });
+                });
+
+                // Settings tabs
+                const settingsTabs = document.querySelectorAll('#settingsTabs button');
+                settingsTabs.forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        const tabName = tab.getAttribute('data-tab');
+                        this.switchSettingsTab(tabName);
+                    });
+                });
+            }
+
+            switchUserTab(tabName) {
+                // Update tab navigation
+                document.querySelectorAll('#userTabs li').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                document.querySelector(`#userTabs [data-tab="${tabName}"]`).classList.add('active');
+
+                // Show/hide tab content
+                document.querySelectorAll('#users-page .tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(`${tabName}-tab`).classList.add('active');
+            }
+
+            switchSettingsTab(tabName) {
+                // Update tab buttons
+                document.querySelectorAll('#settingsTabs button').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                document.querySelector(`#settingsTabs [data-tab="${tabName}"]`).classList.add('active');
+
+                // Show/hide tab content
+                document.querySelectorAll('#settings-page .tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(tabName).classList.add('active');
+            }
+
+            loadPageData(pageName) {
+                switch (pageName) {
+                    case 'dashboard':
+                        DashboardManager.loadData();
+                        break;
+                    case 'users':
+                        UserManager.loadData();
+                        break;
+                    case 'courses':
+                        CourseManager.loadData();
+                        break;
+                    case 'complaints':
+                        ComplaintManager.loadData();
+                        break;
+                    case 'settings':
+                        SettingsManager.loadData();
+                        break;
+                }
+            }
+        }
+
+        // ============================================================================
+        // DASHBOARD MANAGER
+        // ============================================================================
+        class DashboardManager {
+            static async loadData() {
+                try {
+                    const stats = await APIService.get(CONFIG.ENDPOINTS.DASHBOARD_STATS);
+                    this.updateStats(stats);
+                    
+                    const registrations = await APIService.get(CONFIG.ENDPOINTS.REGISTRATIONS);
+                    this.updateRegistrationsTable(registrations);
+                } catch (error) {
+                    console.error('Failed to load dashboard data:', error);
+                }
+            }
+
+            static updateStats(stats) {
+                document.getElementById('totalRegistrations').textContent = stats.totalRegistrations || 0;
+                document.getElementById('totalUsers').textContent = stats.totalUsers || 0;
+                document.getElementById('totalStudents').textContent = stats.totalStudents || 0;
+                document.getElementById('newUsers').textContent = stats.newUsers || 0;
+            }
+
+            static updateRegistrationsTable(registrations) {
+                const tbody = document.getElementById('registrationsTableBody');
+                tbody.innerHTML = '';
+
+                registrations.forEach(registration => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${Utils.sanitizeHTML(registration.firstName)}</td>
+                        <td>${Utils.sanitizeHTML(registration.lastName)}</td>
+                        <td>${Utils.sanitizeHTML(registration.email)}</td>
+                        <td>${Utils.sanitizeHTML(registration.gender)}</td>
+                        <td>${Utils.formatDate(registration.dob)}</td>
+                        <td>${Utils.sanitizeHTML(registration.city)}</td>
+                        <td>${Utils.sanitizeHTML(registration.mobile)}</td>
+                        <td><span class="badge badge-primary">${Utils.sanitizeHTML(registration.role)}</span></td>
+                        <td>${Utils.formatDate(registration.registeredOn)}</td>
+                        <td class="actions">
+                            <button class="btn btn-sm btn-outline" data-action="view" data-id="${registration.id}">
+                                View Details
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+        }
+
+        // ============================================================================
+        // USER MANAGER
+        // ============================================================================
+        class UserManager {
+            static async loadData() {
+                try {
+                    const [allUsers, faculty, hr] = await Promise.all([
+                        APIService.get(CONFIG.ENDPOINTS.USERS),
+                        APIService.get(CONFIG.ENDPOINTS.FACULTY),
+                        APIService.get(CONFIG.ENDPOINTS.HR)
+                    ]);
+
+                    this.updateAllUsersTable(allUsers);
+                    this.updateFacultyTable(faculty);
+                    this.updateHRTable(hr);
+                    
+                    // Update badge count
+                    document.getElementById('usersBadge').textContent = allUsers.length;
+                } catch (error) {
+                    console.error('Failed to load user data:', error);
+                }
+            }
+
+            static updateAllUsersTable(users) {
+                const tbody = document.getElementById('allUsersTableBody');
+                tbody.innerHTML = '';
+
+                users.forEach(user => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${Utils.sanitizeHTML(user.name)}</td>
+                        <td>${Utils.sanitizeHTML(user.email)}</td>
+                        <td><span class="badge badge-${user.role === 'Faculty' ? 'warning' : 'danger'}">${Utils.sanitizeHTML(user.role)}</span></td>
+                        <td><span class="badge badge-${user.status === 'Active' ? 'success' : 'danger'}">${Utils.sanitizeHTML(user.status)}</span></td>
+                        <td class="actions">
+                            <button class="btn btn-sm btn-primary" data-action="modify" data-id="${user.id}" data-type="${user.role.toLowerCase()}">
+                                Modify
+                            </button>
+                            <button class="btn btn-sm btn-danger" data-action="disable" data-id="${user.id}">
+                                ${user.status === 'Active' ? 'Disable' : 'Enable'}
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+
+            static updateFacultyTable(faculty) {
+                const tbody = document.getElementById('facultyTableBody');
+                tbody.innerHTML = '';
+
+                faculty.forEach(member => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${Utils.sanitizeHTML(member.employeeId)}</td>
+                        <td>${Utils.sanitizeHTML(member.name)}</td>
+                        <td>${Utils.sanitizeHTML(member.email)}</td>
+                        <td>${Utils.sanitizeHTML(member.department)}</td>
+                        <td><span class="badge badge-${member.status === 'Active' ? 'success' : 'danger'}">${Utils.sanitizeHTML(member.status)}</span></td>
+                        <td class="actions">
+                            <button class="btn btn-sm btn-primary" data-action="modify" data-id="${member.id}" data-type="faculty">
+                                Modify
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+
+            static updateHRTable(hr) {
+                const tbody = document.getElementById('hrTableBody');
+                tbody.innerHTML = '';
+
+                hr.forEach(member => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${Utils.sanitizeHTML(member.employeeId)}</td>
+                        <td>${Utils.sanitizeHTML(member.name)}</td>
+                        <td>${Utils.sanitizeHTML(member.email)}</td>
+                        <td>${Utils.sanitizeHTML(member.department)}</td>
+                        <td><span class="badge badge-${member.status === 'Active' ? 'success' : 'danger'}">${Utils.sanitizeHTML(member.status)}</span></td>
+                        <td class="actions">
+                            <button class="btn btn-sm btn-primary" data-action="modify" data-id="${member.id}" data-type="hr">
+                                Modify
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+
+            static async modifyUser(userId, userType) {
+                // Implementation for user modification
+                Utils.showNotification(`Opening modify dialog for user ${userId}`, 'info');
+            }
+
+            static async disableUser(userId) {
+                if (confirm('Are you sure you want to disable this user?')) {
+                    try {
+                        await APIService.delete(`${CONFIG.ENDPOINTS.USERS}/${userId}`);
+                        Utils.showNotification('User disabled successfully', 'success');
+                        this.loadData();
+                    } catch (error) {
+                        Utils.showNotification('Failed to disable user', 'error');
+                    }
+                }
+            }
+        }
+
+        // ============================================================================
+        // COURSE MANAGER
+        // ============================================================================
+        class CourseManager {
+            static currentCourseId = null;
+
+            static async loadData() {
+                try {
+                    const courses = await APIService.get(CONFIG.ENDPOINTS.COURSES);
+                    this.updateCourseGrid(courses);
+                } catch (error) {
+                    console.error('Failed to load course data:', error);
+                }
+            }
+
+            static updateCourseGrid(courses) {
+                const grid = document.getElementById('courseGrid');
+                
+                // Keep existing sample course, add new ones
+                const existingCards = grid.querySelectorAll('.course-card[data-course-id]');
+                
+                courses.forEach(course => {
+                    // Check if course card already exists
+                    if (!grid.querySelector(`[data-course-id="${course.id}"]`)) {
+                        this.createCourseCard(course, grid);
+                    }
+                });
+            }
+
+            static createCourseCard(course, container) {
+                const card = document.createElement('div');
+                card.className = 'course-card';
+                card.setAttribute('data-course-id', course.id);
+                
+                card.innerHTML = `
+                    <div class="course-header">
+                        <div>
+                            <div class="course-title">${Utils.sanitizeHTML(course.title)}</div>
+                            <div class="course-code">${Utils.sanitizeHTML(course.code)}</div>
+                        </div>
+                        <span class="badge badge-${course.status === 'active' ? 'success' : 'warning'}">
+                            ${Utils.sanitizeHTML(course.status)}
+                        </span>
+                    </div>
+                    <div class="course-meta">
+                        <span>${Utils.sanitizeHTML(course.category)}</span>
+                        <span>${course.duration} months</span>
+                    </div>
+                    <div class="course-description">
+                        ${Utils.sanitizeHTML(course.description)}
+                    </div>
+                    <div class="course-stats">
+                        <div class="batch-count">${course.batchCount || 0} Active Batches</div>
+                        <div class="course-actions">
+                            <button class="btn btn-sm btn-outline" data-action="edit" data-course-id="${course.id}">
+                                Edit
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                // Add click event for course details
+                card.addEventListener('click', (e) => {
+                    if (!e.target.matches('button')) {
+                        this.openCourseDetails(course.id);
+                    }
+                });
+                
+                container.appendChild(card);
+            }
+
+            static async createCourse() {
+                const form = document.getElementById('courseForm');
+                const formData = {
+                    courseCode: document.getElementById('courseCode').value.trim(),
+                    courseTitle: document.getElementById('courseTitle').value.trim(),
+                    courseDuration: parseInt(document.getElementById('courseDuration').value),
+                    courseCategory: document.getElementById('courseCategory').value,
+                    coursePrereq: document.getElementById('coursePrereq').value.trim(),
+                    courseDesc: document.getElementById('courseDesc').value.trim()
+                };
+
+                // Validation rules
+                const rules = {
+                    courseCode: { required: true, label: 'Course Code' },
+                    courseTitle: { required: true, label: 'Course Title' },
+                    courseDuration: { required: true, label: 'Duration' },
+                    courseCategory: { required: true, label: 'Category' },
+                    courseDesc: { required: true, label: 'Description' }
+                };
+
+                const errors = Utils.validateForm(formData, rules);
+                if (errors.length > 0) {
+                    Utils.showNotification(errors[0], 'error');
+                    return;
+                }
+
+                try {
+                    const response = await APIService.post(CONFIG.ENDPOINTS.COURSES, formData);
+                    Utils.showNotification('Course created successfully!', 'success');
+                    
+                    // Clear form
+                    form.reset();
+                    
+                    // Reload courses
+                    this.loadData();
+                } catch (error) {
+                    Utils.showNotification('Failed to create course', 'error');
+                }
+            }
+
+            static async openCourseDetails(courseId) {
+                try {
+                    const course = await APIService.get(`${CONFIG.ENDPOINTS.COURSES}/${courseId}`);
+                    const batches = await APIService.get(`${CONFIG.ENDPOINTS.BATCHES}?courseId=${courseId}`);
+                    
+                    this.showCourseDetailsModal(course, batches);
+                    this.currentCourseId = courseId;
+                } catch (error) {
+                    Utils.showNotification('Failed to load course details', 'error');
+                }
+            }
+
+            static showCourseDetailsModal(course, batches) {
+                const modal = document.getElementById('courseDetailsModal');
+                const title = document.getElementById('courseDetailsTitle');
+                const content = document.getElementById('courseDetailsContent');
+
+                title.textContent = `${course.title} (${course.code})`;
+
+                let batchesHtml = '';
+                if (batches.length > 0) {
+                    batchesHtml = batches.map(batch => `
+                        <div class="batch-item">
+                            <div class="batch-header">
+                                <div class="batch-name">${Utils.sanitizeHTML(batch.name)}</div>
+                                <div class="actions">
+                                    <button class="btn btn-sm btn-primary" data-action="edit-batch" data-batch-id="${batch.id}">
+                                        Edit Batch
+                                    </button>
+                                    <button class="btn btn-sm btn-outline" data-action="view-batch" data-batch-id="${batch.id}">
+                                        View Details
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="batch-info">
+                                <div><strong>Start Date:</strong> ${Utils.formatDate(batch.startDate)}</div>
+                                <div><strong>End Date:</strong> ${Utils.formatDate(batch.endDate)}</div>
+                                <div><strong>Students:</strong> ${batch.enrolled}/${batch.capacity}</div>
+                                <div><strong>Status:</strong> ${Utils.sanitizeHTML(batch.status)}</div>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    batchesHtml = '<div class="empty-state"><p>No batches created yet. Create your first batch to get started.</p></div>';
+                }
+
+                content.innerHTML = `
+                    <div class="form-grid" style="margin-bottom: 2rem;">
+                        <div><strong>Category:</strong> ${Utils.sanitizeHTML(course.category)}</div>
+                        <div><strong>Duration:</strong> ${course.duration} months</div>
+                        <div><strong>Prerequisites:</strong> ${Utils.sanitizeHTML(course.prerequisites || 'None')}</div>
+                        <div><strong>Total Batches:</strong> ${batches.length}</div>
+                    </div>
+                    <div style="margin-bottom: 2rem;">
+                        <strong>Description:</strong>
+                        <p style="margin-top: 0.5rem; color: var(--text-light)">${Utils.sanitizeHTML(course.description)}</p>
+                    </div>
+                    <div class="batch-list">
+                        <h4>Batches for this Course</h4>
+                        ${batchesHtml}
+                    </div>
+                `;
+
+                modal.classList.add('active');
+            }
+
+            static openCreateBatchModal() {
+                if (!this.currentCourseId) {
+                    Utils.showNotification('Please select a course first', 'error');
+                    return;
+                }
+
+                const modal = document.getElementById('createBatchModal');
+                modal.classList.add('active');
+                
+                // Load available students and faculty
+                this.loadAvailableStudents();
+                this.loadAvailableFaculty();
+                
+                // Close course details modal
+                document.getElementById('courseDetailsModal').classList.remove('active');
+            }
+
+            static async loadAvailableStudents() {
+                try {
+                    const students = await APIService.get(`${CONFIG.ENDPOINTS.STUDENTS}?status=onboarded`);
+                    const container = document.getElementById('availableStudents');
+                    
+                    container.innerHTML = students.map(student => `
+                        <div class="student-item" data-student-id="${student.id}">
+                            <div class="student-info">
+                                <div class="student-name">${Utils.sanitizeHTML(student.name)}</div>
+                                <div class="student-email">${Utils.sanitizeHTML(student.email)}</div>
+                            </div>
+                            <button class="btn btn-sm btn-primary" data-action="add-student">Add</button>
+                        </div>
+                    `).join('');
+                } catch (error) {
+                    console.error('Failed to load students:', error);
+                }
+            }
+
+            static async loadAvailableFaculty() {
+                try {
+                    const faculty = await APIService.get(CONFIG.ENDPOINTS.FACULTY);
+                    const container = document.getElementById('availableFaculty');
+                    
+                    container.innerHTML = faculty.map(member => `
+                        <div class="faculty-item" data-faculty-id="${member.id}">
+                            <div class="faculty-info">
+                                <div class="faculty-name">${Utils.sanitizeHTML(member.name)}</div>
+                                <div class="faculty-email">${Utils.sanitizeHTML(member.email)}</div>
+                            </div>
+                            <button class="btn btn-sm btn-primary" data-action="add-faculty">Assign</button>
+                        </div>
+                    `).join('');
+                } catch (error) {
+                    console.error('Failed to load faculty:', error);
+                }
+            }
+
+            static addStudentToBatch(button) {
+                const studentItem = button.closest('.student-item');
+                const selectedContainer = document.getElementById('selectedStudents');
+                
+                // Clone and modify
+                const clone = studentItem.cloneNode(true);
+                const cloneButton = clone.querySelector('button');
+                cloneButton.textContent = 'Remove';
+                cloneButton.className = 'btn btn-sm btn-danger';
+                cloneButton.setAttribute('data-action', 'remove-student');
+                
+                selectedContainer.appendChild(clone);
+                studentItem.remove();
+            }
+
+            static removeStudentFromBatch(button) {
+                const studentItem = button.closest('.student-item');
+                const availableContainer = document.getElementById('availableStudents');
+                
+                // Clone and modify
+                const clone = studentItem.cloneNode(true);
+                const cloneButton = clone.querySelector('button');
+                cloneButton.textContent = 'Add';
+                cloneButton.className = 'btn btn-sm btn-primary';
+                cloneButton.setAttribute('data-action', 'add-student');
+                
+                availableContainer.appendChild(clone);
+                studentItem.remove();
+            }
+
+            static addFacultyToBatch(button) {
+                const facultyItem = button.closest('.faculty-item');
+                const selectedContainer = document.getElementById('selectedTeam');
+                
+                // Clone and modify
+                const clone = facultyItem.cloneNode(true);
+                const cloneButton = clone.querySelector('button');
+                cloneButton.textContent = 'Remove';
+                cloneButton.className = 'btn btn-sm btn-danger';
+                cloneButton.setAttribute('data-action', 'remove-faculty');
+                
+                selectedContainer.appendChild(clone);
+                facultyItem.remove();
+            }
+
+            static removeFacultyFromBatch(button) {
+                const facultyItem = button.closest('.faculty-item');
+                const availableContainer = document.getElementById('availableFaculty');
+                
+                // Clone and modify
+                const clone = facultyItem.cloneNode(true);
+                const cloneButton = clone.querySelector('button');
+                cloneButton.textContent = 'Assign';
+                cloneButton.className = 'btn btn-sm btn-primary';
+                cloneButton.setAttribute('data-action', 'add-faculty');
+                
+                availableContainer.appendChild(clone);
+                facultyItem.remove();
+            }
+
+            static async saveBatch() {
+                const formData = {
+                    courseId: this.currentCourseId,
+                    batchCode: document.getElementById('batchCode').value.trim(),
+                    startDate: document.getElementById('batchStartDate').value,
+                    endDate: document.getElementById('batchEndDate').value,
+                    capacity: parseInt(document.getElementById('batchCapacity').value),
+                    students: Array.from(document.querySelectorAll('#selectedStudents .student-item')).map(item => 
+                        item.getAttribute('data-student-id')
+                    ),
+                    faculty: Array.from(document.querySelectorAll('#selectedTeam .faculty-item')).map(item => 
+                        item.getAttribute('data-faculty-id')
+                    )
+                };
+
+                // Validation
+                const rules = {
+                    batchCode: { required: true, label: 'Batch Code' },
+                    startDate: { required: true, label: 'Start Date' },
+                    endDate: { required: true, label: 'End Date' },
+                    capacity: { required: true, label: 'Capacity' }
+                };
+
+                const errors = Utils.validateForm(formData, rules);
+                if (errors.length > 0) {
+                    Utils.showNotification(errors[0], 'error');
+                    return;
+                }
+
+                try {
+                    await APIService.post(CONFIG.ENDPOINTS.BATCHES, formData);
+                    Utils.showNotification(`Batch "${formData.batchCode}" created successfully!`, 'success');
+                    
+                    // Clear form and close modal
+                    document.getElementById('batchForm').reset();
+                    document.getElementById('selectedStudents').innerHTML = '';
+                    document.getElementById('selectedTeam').innerHTML = '';
+                    document.getElementById('createBatchModal').classList.remove('active');
+                    
+                    // Reload course data
+                    this.loadData();
+                } catch (error) {
+                    Utils.showNotification('Failed to create batch', 'error');
+                }
+            }
+        }
+
+        // ============================================================================
+        // SETTINGS MANAGER
+        // ============================================================================
+        class SettingsManager {
+            static async loadData() {
+                try {
+                    const [general, registration, notifications] = await Promise.all([
+                        APIService.get(CONFIG.ENDPOINTS.SETTINGS_GENERAL),
+                        APIService.get(CONFIG.ENDPOINTS.SETTINGS_REGISTRATION),
+                        APIService.get(CONFIG.ENDPOINTS.SETTINGS_NOTIFICATIONS)
+                    ]);
+
+                    this.populateGeneralSettings(general);
+                    this.populateRegistrationSettings(registration);
+                    this.populateNotificationSettings(notifications);
+                } catch (error) {
+                    console.error('Failed to load settings:', error);
+                }
+            }
+
+            static populateGeneralSettings(settings) {
+                document.getElementById('systemName').value = settings.systemName || '';
+                document.getElementById('supportEmail').value = settings.supportEmail || '';
+                document.getElementById('organizationName').value = settings.organizationName || '';
+                document.getElementById('maxAdminLogin').value = settings.maxAdminLogin || 1;
+            }
+
+            static populateRegistrationSettings(settings) {
+                document.getElementById('registrationControl').value = settings.registrationControl || '';
+                document.getElementById('ageRequirement').value = settings.ageRequirement || '';
+            }
+
+            static populateNotificationSettings(settings) {
+                document.getElementById('emailNewApps').checked = settings.emailNewApps || false;
+                document.getElementById('emailBatchUpdates').checked = settings.emailBatchUpdates || false;
+                document.getElementById('emailSystemAlerts').checked = settings.emailSystemAlerts || false;
+                document.getElementById('emailComplaints').checked = settings.emailComplaints || false;
+            }
+
+            static async saveGeneralSettings() {
+                const formData = {
+                    systemName: document.getElementById('systemName').value.trim(),
+                    supportEmail: document.getElementById('supportEmail').value.trim(),
+                    organizationName: document.getElementById('organizationName').value.trim(),
+                    maxAdminLogin: parseInt(document.getElementById('maxAdminLogin').value)
+                };
+
+                try {
+                    await APIService.put(CONFIG.ENDPOINTS.SETTINGS_GENERAL, formData);
+                    Utils.showNotification('General settings saved successfully!', 'success');
+                } catch (error) {
+                    Utils.showNotification('Failed to save general settings', 'error');
+                }
+            }
+
+            static async saveRegistrationSettings() {
+                const formData = {
+                    registrationControl: document.getElementById('registrationControl').value,
+                    ageRequirement: document.getElementById('ageRequirement').value.trim()
+                };
+
+                try {
+                    await APIService.put(CONFIG.ENDPOINTS.SETTINGS_REGISTRATION, formData);
+                    Utils.showNotification('Registration settings updated successfully!', 'success');
+                } catch (error) {
+                    Utils.showNotification('Failed to save registration settings', 'error');
+                }
+            }
+
+            static async saveNotificationSettings() {
+                const formData = {
+                    emailNewApps: document.getElementById('emailNewApps').checked,
+                    emailBatchUpdates: document.getElementById('emailBatchUpdates').checked,
+                    emailSystemAlerts: document.getElementById('emailSystemAlerts').checked,
+                    emailComplaints: document.getElementById('emailComplaints').checked
+                };
+
+                try {
+                    await APIService.put(CONFIG.ENDPOINTS.SETTINGS_NOTIFICATIONS, formData);
+                    Utils.showNotification('Notification preferences saved successfully!', 'success');
+                } catch (error) {
+                    Utils.showNotification('Failed to save notification settings', 'error');
+                }
+            }
+        }
+
+        // ============================================================================
+        // COMPLAINT MANAGER
+        // ============================================================================
+        class ComplaintManager {
+            static async loadData() {
+                try {
+                    const [complaints, stats] = await Promise.all([
+                        APIService.get(CONFIG.ENDPOINTS.COMPLAINTS),
+                        APIService.get(CONFIG.ENDPOINTS.COMPLAINTS_STATS)
+                    ]);
+
+                    this.updateComplaintsTable(complaints);
+                    this.updateComplaintStats(stats);
+                    
+                    // Update badge
+                    document.getElementById('complaintsBadge').textContent = stats.open || 0;
+                } catch (error) {
+                    console.error('Failed to load complaint data:', error);
+                }
+            }
+
+            static updateComplaintStats(stats) {
+                document.getElementById('totalComplaints').textContent = stats.total || 0;
+                document.getElementById('openComplaints').textContent = stats.open || 0;
+                document.getElementById('resolvedComplaints').textContent = stats.resolved || 0;
+                document.getElementById('highPriorityComplaints').textContent = stats.highPriority || 0;
+            }
+
+            static updateComplaintsTable(complaints) {
+                const tbody = document.getElementById('complaintsTableBody');
+                tbody.innerHTML = '';
+
+                complaints.forEach(complaint => {
+                    const row = document.createElement('tr');
+                    const priorityBadge = complaint.priority === 'High' ? 'danger' : 
+                                         complaint.priority === 'Medium' ? 'warning' : 'primary';
+                    const statusBadge = complaint.status === 'Open' ? 'warning' : 
+                                       complaint.status === 'Resolved' ? 'success' : 'primary';
+
+                    row.innerHTML = `
+                        <td>#${Utils.sanitizeHTML(complaint.id)}</td>
+                        <td>${Utils.sanitizeHTML(complaint.category)}</td>
+                        <td><span class="badge badge-${priorityBadge}">${Utils.sanitizeHTML(complaint.priority)}</span></td>
+                        <td>${Utils.formatDate(complaint.date)}</td>
+                        <td><span class="badge badge-${statusBadge}">${Utils.sanitizeHTML(complaint.status)}</span></td>
+                        <td class="actions">
+                            <button class="btn btn-sm btn-outline" data-action="view" data-id="${complaint.id}">
+                                View Details
+                            </button>
+                            ${complaint.status === 'Open' ? 
+                                `<button class="btn btn-sm btn-success" data-action="resolve" data-id="${complaint.id}">Resolve</button>` : 
+                                ''
+                            }
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+
+            static async resolveComplaint(complaintId) {
+                if (confirm('Are you sure you want to resolve this complaint?')) {
+                    try {
+                        await APIService.put(`${CONFIG.ENDPOINTS.COMPLAINTS}/${complaintId}/resolve`);
+                        Utils.showNotification('Complaint resolved successfully', 'success');
+                        this.loadData();
+                    } catch (error) {
+                        Utils.showNotification('Failed to resolve complaint', 'error');
+                    }
+                }
+            }
+
+            static async exportComplaints() {
+                try {
+                    Utils.showNotification('Generating complaints report...', 'info');
+                    const response = await APIService.get(`${CONFIG.ENDPOINTS.COMPLAINTS}/export`);
+                    
+                    // Create download link
+                    const blob = new Blob([response.data], { type: 'text/csv' });
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `complaints-report-${new Date().toISOString().split('T')[0]}.csv`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                    
+                    Utils.showNotification('Report exported successfully!', 'success');
+                } catch (error) {
+                    Utils.showNotification('Failed to export report', 'error');
+                }
+            }
+
+            static async markAllRead() {
+                try {
+                    await APIService.put(`${CONFIG.ENDPOINTS.COMPLAINTS}/mark-all-read`);
+                    Utils.showNotification('All complaints marked as read!', 'success');
+                    document.getElementById('complaintsBadge').textContent = '0';
+                    this.loadData();
+                } catch (error) {
+                    Utils.showNotification('Failed to mark complaints as read', 'error');
+                }
+            }
+        }
+
+        // ============================================================================
+        // MODAL MANAGER
+        // ============================================================================
+        class ModalManager {
+            static init() {
+                // Close modal functionality
+                document.querySelectorAll('.close-modal, .close-modal-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const modal = this.closest('.modal');
+                        modal.classList.remove('active');
+                    });
+                });
+
+                // Click outside to close
+                document.querySelectorAll('.modal').forEach(modal => {
+                    modal.addEventListener('click', function(e) {
+                        if (e.target === this) {
+                            this.classList.remove('active');
+                        }
+                    });
+                });
+
+                // Escape key to close
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        const activeModal = document.querySelector('.modal.active');
+                        if (activeModal) {
+                            activeModal.classList.remove('active');
+                        }
+                    }
+                });
+            }
+
+            static show(modalId) {
+                document.getElementById(modalId).classList.add('active');
+            }
+
+            static hide(modalId) {
+                document.getElementById(modalId).classList.remove('active');
+            }
+        }
+
+        // ============================================================================
+        // EVENT HANDLERS
+        // ============================================================================
+        class EventHandlers {
+            static init() {
+                // Header search functionality
+                const headerSearch = document.getElementById('headerSearch');
+                if (headerSearch) {
+                    headerSearch.addEventListener('input', Utils.debounce((e) => {
+                        this.handleGlobalSearch(e.target.value);
+                    }, 300));
+                }
+
+                // Notifications button
+                const notificationsBtn = document.getElementById('notificationsBtn');
+                if (notificationsBtn) {
+                    notificationsBtn.addEventListener('click', this.handleNotifications);
+                }
+
+                // Logout button
+                const logoutBtn = document.getElementById('logoutBtn');
+                if (logoutBtn) {
+                    logoutBtn.addEventListener('click', this.handleLogout);
+                }
+
+                // Course form
+                const createCourseBtn = document.getElementById('createCourseBtn');
+                if (createCourseBtn) {
+                    createCourseBtn.addEventListener('click', () => CourseManager.createCourse());
+                }
+
+                // Batch creation
+                const createBatchBtn = document.getElementById('createBatchBtn');
+                if (createBatchBtn) {
+                    createBatchBtn.addEventListener('click', () => CourseManager.openCreateBatchModal());
+                }
+
+                const saveBatchBtn = document.getElementById('saveBatchBtn');
+                if (saveBatchBtn) {
+                    saveBatchBtn.addEventListener('click', () => CourseManager.saveBatch());
+                }
+
+                // Settings buttons
+                const saveGeneralBtn = document.getElementById('saveGeneralBtn');
+                if (saveGeneralBtn) {
+                    saveGeneralBtn.addEventListener('click', () => SettingsManager.saveGeneralSettings());
+                }
+
+                const saveRegistrationBtn = document.getElementById('saveRegistrationBtn');
+                if (saveRegistrationBtn) {
+                    saveRegistrationBtn.addEventListener('click', () => SettingsManager.saveRegistrationSettings());
+                }
+
+                const saveNotificationBtn = document.getElementById('saveNotificationBtn');
+                if (saveNotificationBtn) {
+                    saveNotificationBtn.addEventListener('click', () => SettingsManager.saveNotificationSettings());
+                }
+
+                // Complaint buttons
+                const exportComplaintsBtn = document.getElementById('exportComplaintsBtn');
+                if (exportComplaintsBtn) {
+                    exportComplaintsBtn.addEventListener('click', () => ComplaintManager.exportComplaints());
+                }
+
+                const markAllReadBtn = document.getElementById('markAllReadBtn');
+                if (markAllReadBtn) {
+                    markAllReadBtn.addEventListener('click', () => ComplaintManager.markAllRead());
+                }
+
+                // Delegated event handlers for dynamically created content
+                document.addEventListener('click', this.handleDelegatedClicks);
+            }
+
+            static handleGlobalSearch(query) {
+                // Implement global search functionality
+                console.log('Searching for:', query);
+            }
+
+            static handleNotifications() {
+                Utils.showNotification('You have 8 new notifications', 'info');
+            }
+
+            static handleLogout(event) {
+                event.stopPropagation();
+                if (confirm('Are you sure you want to logout?')) {
+                    Utils.showNotification('Logging out... See you soon!', 'info');
+                    setTimeout(() => {
+                        // Redirect to login page
+                        // window.location.href = '/login';
+                    }, 1500);
+                }
+            }
+
+            static handleDelegatedClicks(event) {
+                const target = event.target;
+                const action = target.getAttribute('data-action');
+                
+                if (!action) return;
+
+                const id = target.getAttribute('data-id');
+                const type = target.getAttribute('data-type');
+                const courseId = target.getAttribute('data-course-id');
+                const studentId = target.getAttribute('data-student-id');
+                const facultyId = target.getAttribute('data-faculty-id');
+
+                switch (action) {
+                    // User management actions
+                    case 'modify':
+                        UserManager.modifyUser(id, type);
+                        break;
+                    case 'disable':
+                        UserManager.disableUser(id);
+                        break;
+                    case 'view':
+                        if (target.closest('#registrationsTable')) {
+                            // Handle registration details view
+                            Utils.showNotification(`Loading details for registration ${id}`, 'info');
+                        } else if (target.closest('#complaintsTable')) {
+                            // Handle complaint details view
+                            Utils.showNotification(`Loading details for complaint ${id}`, 'info');
+                        }
+                        break;
+
+                    // Course actions
+                    case 'edit':
+                        Utils.showNotification(`Edit course feature coming soon for ${courseId || id}`, 'info');
+                        break;
+
+                    // Batch student management
+                    case 'add-student':
+                        CourseManager.addStudentToBatch(target);
+                        break;
+                    case 'remove-student':
+                        CourseManager.removeStudentFromBatch(target);
+                        break;
+
+                    // Batch faculty management
+                    case 'add-faculty':
+                        CourseManager.addFacultyToBatch(target);
+                        break;
+                    case 'remove-faculty':
+                        CourseManager.removeFacultyFromBatch(target);
+                        break;
+
+                    // Complaint actions
+                    case 'resolve':
+                        ComplaintManager.resolveComplaint(id);
+                        break;
+
+                    default:
+                        console.log('Unhandled action:', action);
+                }
+            }
+        }
+
+        // ============================================================================
+        // APPLICATION INITIALIZATION
+        // ============================================================================
+        class App {
+            static init() {
+                // Initialize all managers
+                const navigationManager = new NavigationManager();
+                
+                ModalManager.init();
+                EventHandlers.init();
+
+                // Load initial data for dashboard
+                DashboardManager.loadData();
+
+                // Set up periodic data refresh
+                setInterval(() => {
+                    if (navigationManager.currentPage === 'dashboard') {
+                        DashboardManager.loadData();
+                    }
+                }, 60000); // Refresh every minute
+
+                Utils.showNotification('Dashboard loaded successfully', 'success');
+            }
+        }
+
+        // ============================================================================
+        // START APPLICATION
+        // ============================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            App.init();
+        });
+
+    </script>
+</body>
+</html>

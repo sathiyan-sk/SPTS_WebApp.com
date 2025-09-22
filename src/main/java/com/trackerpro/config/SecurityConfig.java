@@ -25,26 +25,27 @@ public class SecurityConfig {
             .authorizeHttpRequests(authz -> authz
                 .requestMatchers(new AntPathRequestMatcher("/")).permitAll()
                 .requestMatchers(new AntPathRequestMatcher("/index.html")).permitAll()
-                .requestMatchers(new AntPathRequestMatcher("/Registration.html")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/loginPage.html")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/registerPage.html")).permitAll()
                 .requestMatchers(new AntPathRequestMatcher("/forget.html")).permitAll()
                 .requestMatchers(new AntPathRequestMatcher("/success.html")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/adminDashPage.html")).permitAll()
                 .requestMatchers(new AntPathRequestMatcher("/adminDashboard.html")).permitAll()
                 .requestMatchers(new AntPathRequestMatcher("/api/auth/**")).permitAll()
                 .requestMatchers(new AntPathRequestMatcher("/api/registrations/register")).permitAll()
-                .requestMatchers(new AntPathRequestMatcher("/api/registrations/**")).hasRole("ADMIN")
-                .requestMatchers(new AntPathRequestMatcher("/api/dashboard/**")).hasRole("ADMIN")
-                .requestMatchers(new AntPathRequestMatcher("/api/users/**")).hasRole("ADMIN")
+                .requestMatchers(new AntPathRequestMatcher("/api/**")).permitAll()
                 .requestMatchers(new AntPathRequestMatcher("/**/*.css")).permitAll()
                 .requestMatchers(new AntPathRequestMatcher("/**/*.js")).permitAll()
                 .requestMatchers(new AntPathRequestMatcher("/**/*.png")).permitAll()
                 .requestMatchers(new AntPathRequestMatcher("/**/*.jpg")).permitAll()
                 .requestMatchers(new AntPathRequestMatcher("/**/*.svg")).permitAll()
                 .requestMatchers(new AntPathRequestMatcher("/h2-console/**")).permitAll()
-                .anyRequest().authenticated()
+                .anyRequest().permitAll()
             )
             .formLogin(form -> form.disable())
             .httpBasic(basic -> basic.disable())
-            .headers(headers -> headers.frameOptions().sameOrigin()); // Updated for H2 console
+            .headers(headers -> headers.frameOptions().sameOrigin())
+            .sessionManagement(session -> session.maximumSessions(1)); // Updated for H2 console
 
         return http.build();
     }

@@ -606,14 +606,62 @@
                 this.initErrorRemoval();
             }
 
-            handleSubmit(event) {
+            async handleSubmit(event) {
                 event.preventDefault();
                 
-                const formData = new FormData(event.target);
+                const form = event.target;
+                const formData = new FormData(form);
                 const data = Object.fromEntries(formData);
                 
-                console.log('Form submitted:', data);
-                this.showNotification('Login form submitted!', 'success');
+                // Determine which form was submitted
+                const isStudentForm = form.id === 'student-form';
+                const isEmployerForm = form.id === 'employer-form';
+                
+                if (isStudentForm || isEmployerForm) {
+                    await this.handleLogin(data, isStudentForm ? 'student' : 'employer');
+                }
+            }
+
+            async handleLogin(data, userType) {
+                try {
+                    const loginData = {
+                        email: data[`${userType}-email`] || data.email,
+                        password: data[`${userType}-password`] || data.password
+                    };
+
+                    const response = await fetch('/api/auth/login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(loginData)
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        this.showNotification('Login successful! Redirecting...', 'success');
+                        
+                        // Redirect based on user role
+                        setTimeout(() => {
+                            if (result.data && result.data.redirectUrl) {
+                                window.location.href = result.data.redirectUrl;
+                            } else {
+                                // Default redirect based on user type
+                                if (userType === 'employer' || result.data.role === 'ADMIN') {
+                                    window.location.href = '/adminDashBoard.html';
+                                } else {
+                                    window.location.href = '/studentDashboard.html';
+                                }
+                            }
+                        }, 1000);
+                    } else {
+                        this.showNotification(result.message || 'Login failed', 'error');
+                    }
+                } catch (error) {
+                    console.error('Login error:', error);
+                    this.showNotification('Login failed. Please try again.', 'error');
+                }
             }
 
             initErrorRemoval() {

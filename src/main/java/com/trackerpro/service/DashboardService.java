@@ -1,6 +1,8 @@
 package com.trackerpro.service;
 
 import com.trackerpro.entity.User;
+import com.trackerpro.entity.Course;
+import com.trackerpro.entity.Batch;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
